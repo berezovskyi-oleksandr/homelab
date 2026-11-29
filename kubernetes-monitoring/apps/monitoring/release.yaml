@@ -74,6 +74,15 @@ spec:
     vmalert:
       enabled: true
       spec:
+        # LogsQL VMRules belong to the VictoriaLogs vmalert (vmalert-logs.yaml);
+        # this one would run them against vmsingle. With ruleSelector set and no
+        # ruleNamespaceSelector, only this namespace is selected (all VMRules
+        # live here); NotIn still matches unlabelled VMRules.
+        ruleSelector:
+          matchExpressions:
+            - key: vmalert.homelab/datasource
+              operator: NotIn
+              values: ["victorialogs"]
         extraArgs:
           # Base for alert GeneratorURL (chart appends explore?left=...); the
           # chart default derives it from a Grafana ingress we don't have.
@@ -150,6 +159,40 @@ spec:
             target_matchers:
               - cluster="talos"
               - alertname!="TalosMetricsMissing"
+          # NFS down: every Talos workload on an NFS PV fails (2026-11-28: ~30
+          # symptom alerts, none naming the cause). Node/kubelet/apiserver
+          # health doesn't depend on NFS, so those still page. Source is the
+          # IP-based NFS probe only: SNMP (SynologyDown) can fail for reasons
+          # unrelated to NFS and must not mute the cluster.
+          - source_matchers:
+              - alertname="SynologyNFSDown"
+            target_matchers:
+              - cluster="talos"
+              - alertname!~"TalosMetricsMissing|TalosAPIServerDown|TalosCPUPressure|KubeletDown|KubeletInstanceUnreachable|KubeNode.*|Node.*"
+          # Apps with NFS-backed data fail their probes (11-28: paperless, gitea,
+          # dawarich, jellyfin, reitti, archmirror). Mutes every ProbeDown while
+          # NFS is down, including hosts not on NFS.
+          - source_matchers:
+              - alertname="SynologyNFSDown"
+            target_matchers:
+              - alertname=~"ProbeDown|PublicIngressDown"
+          # A frozen NAS fails SNMP and NFS at once: one alert is enough.
+          - source_matchers:
+              - alertname="SynologyNFSDown"
+            target_matchers:
+              - alertname="SynologyDown"
+          - source_matchers:
+              - alertname=~"SynologyDown|SynologyNFSDown"
+            target_matchers:
+              - alertname="TargetDown"
+              - job="synology"
+          # The failing SNMP scrape trips vmagent's own error alerts.
+          - source_matchers:
+              - alertname=~"SynologyDown|SynologyNFSDown"
+            target_matchers:
+              - alertname=~"TooManyScrapeErrors|TooManyLogs"
+              - cluster="rpi"
+              - job="vmagent-monitoring-victoria-metrics-k8s-stack"
         receivers:
           - name: blackhole
           - name: telegram
@@ -173,7 +216,7 @@ spec:
           {{- if eq .Status "firing" }}{{ with .Annotations.description }}
           <i>{{ . | html }}</i>{{ end }}{{ end }}
           {{- $labels := "" }}
-          {{- range .Labels.SortedPairs }}{{ if not (match "^(alertname|severity|prometheus|alertgroup|endpoint|container)$" .Name) }}
+          {{- range .Labels.SortedPairs }}{{ if not (match "^(alertname|severity|prometheus|alertgroup|endpoint|container|stats_result)$" .Name) }}
           {{- $labels = printf "%s%s=%s " $labels .Name .Value }}{{ end }}{{ end }}
           {{- with trimSpace $labels }}
           🎯 <code>{{ . | html }}</code>{{ end }}

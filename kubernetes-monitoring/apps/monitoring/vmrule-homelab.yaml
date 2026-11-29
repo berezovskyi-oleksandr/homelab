@@ -23,6 +23,33 @@ spec:
             severity: warning
           annotations:
             summary: "UniFi gateway memory at {{ $value | humanizePercentage }} (30m avg)"
+    - name: synology
+      rules:
+        # Every Talos PV is NFS on the DS1821+. SynologyNFSDown is the cause
+        # alert: it inhibits the Talos/blackbox symptom flood in release.yaml
+        # (2026-11-28: ~30 symptom alerts, no cause) and SynologyDown, so a
+        # frozen NAS is one message. It probes by IP every 30s, so it also fires
+        # first. keep_firing_for holds the inhibition through the recovery tail
+        # (11-28: symptoms kept firing ~8m after the NAS answered again).
+        - alert: SynologyNFSDown
+          expr: probe_success{job="blackbox-nfs"} == 0
+          for: 2m
+          keep_firing_for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Synology NFS ({{ $labels.instance }}) is not accepting TCP connections"
+            description: '{{ with query "up{job=\"synology\"}" }}{{ if eq (. | first | value) 0.0 }}SNMP is down too: the NAS is frozen (plug flat at ~56 W) and needs a power cycle.{{ else }}SNMP still answers: nfsd or a volume is stuck, the NAS itself is up.{{ end }}{{ end }} Afterwards delete Talos pods stuck in CreateContainerError (DBs first).'
+        # SNMP alone failing with NFS up = snmp-exporter/credentials/mgmt path.
+        - alert: SynologyDown
+          expr: up{job="synology"} == 0
+          for: 2m
+          keep_firing_for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Synology NAS is not answering SNMP"
+            description: "NAS health metrics are blind. If NFS is down too, SynologyNFSDown carries the incident."
     - name: victoria-logs
       rules:
         # The gateway alone logs DHCP chatter every few minutes, so zero rows

@@ -1,0 +1,97 @@
+# LogsQL alerting on VictoriaLogs. A separate vmalert instance, because one
+# vmalert has a single -datasource.url (VictoriaMetrics for the stack's
+# vmalert). The stack VMAlert excludes these VMRules via ruleSelector in
+# release.yaml; keep the label below in sync with it.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  # Lockstep with the stack's vmalert (victoria-metrics-k8s-stack chart pin).
+  image:
+    tag: v1.145.0
+  selectAllByDefault: false
+  ruleSelector:
+    matchLabels:
+      vmalert.homelab/datasource: victorialogs
+  datasource:
+    url: http://victoria-logs.monitoring.svc:9428
+  notifiers:
+    - url: http://vmalertmanager-monitoring-victoria-metrics-k8s-stack.monitoring.svc:9093
+  # ALERTS series to vmsingle. remoteRead restore is a no-op for these rules
+  # (no 'for'): a restart during keep_firing_for drops the alert.
+  remoteWrite:
+    url: http://vmsingle-monitoring-victoria-metrics-k8s-stack.monitoring.svc:8428
+  remoteRead:
+    url: http://vmsingle-monitoring-victoria-metrics-k8s-stack.monitoring.svc:8428
+  evaluationInterval: 1m
+  extraArgs:
+    rule.defaultRuleType: vlogs
+    # Telegram "query" link opens the rule's LogsQL in Grafana Explore.
+    external.url: http://10.127.1.50:30300
+    external.alert.source: 'explore?left={"datasource":"VictoriaLogs","queries":[{"expr":{{ .Expr|jsonEscape|queryEscape }},"refId":"A"}],"range":{"from":"now-1h","to":"now"}}'
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: synology-logs
+  namespace: monitoring
+  labels:
+    vmalert.homelab/datasource: victorialogs
+spec:
+  groups:
+    # vmalert appends `_time:<interval>` to every expr, so each evaluation
+    # looks at the last 2m of logs. keep_firing_for stops a one-off kernel
+    # burst from resolving 2m later.
+    - name: synology-logs
+      type: vlogs
+      interval: 2m
+      rules:
+        # netconsole on the NAS (eth0, mgmt IP) sends raw printk lines
+        # "[uptime] msg". Loading the module (Boot-up task) replays the whole
+        # ring buffer, so drop lines with uptime < 1000s: boot-time probing
+        # (e.g. "ata10 softreset failed") is not news. NMI "unknown reason
+        # 2d/3d" lines are spurious Zen1 perf NMIs (~2/month) and don't match.
+        # Userspace segfaults (wget-at) are deliberately not matched. A manual
+        # insmod at runtime replays the buffer with fresh _time and re-fires
+        # for old events: the Boot-up task guards with /proc/modules.
+        # First real catch, 2026-11-29: disk 8 (ata10, WD HC560) command
+        # timeouts + link resets during a btrfs scrub.
+        - alert: SynologyKernelError
+          expr: >-
+            remote_ip:="10.127.254.56"
+            _msg:~"(?i)(lockup|hung_task|blocked for more than|call trace|oops|bug:|kernel panic|hardware error|machine check|edac|i/o error|exception emask|hard resetting link|ata[0-9.]+ .*(error|failed)|nvme.*(timeout|reset|abort)|disk failure|md/raid[0-9]*:md[0-9]+: .*(error|fail|degraded)|degraded|btrfs.*(error|corrupt|csum)|ext4-fs error|netdev watchdog|tx timeout|out of memory|oom-killer|rcu.*stall|medium error|blk_update_request)"
+            -_msg:~"^\\[\\s*[0-9]{1,3}\\.[0-9]+\\]"
+            | stats by (remote_ip) count() as kernel_errors
+            | filter kernel_errors:>0
+          keep_firing_for: 30m
+          labels:
+            severity: warning
+            job: synology-netconsole
+          annotations:
+            summary: "Synology kernel logged {{ $value }} error line(s) in 2m"
+            description: 'Disk/controller/driver trouble on the NAS. Grafana → VictoriaLogs: remote_ip:="10.127.254.56" (netconsole, raw dmesg).'
+        # syslog-ng on the NAS (storage IP) forwards kern + notice..emerg.
+        # Relies on useLocalTimestamp in release-logs.yaml (DSM sends local
+        # time marked Z).
+        # Only crit and above, non-kernel (kernel is covered above): DSM's own
+        # daily errors (update checker, NTP) are err/warning.
+        - alert: SynologySyslogCritical
+          expr: >-
+            remote_ip:="10.127.10.10" severity:in("0","1","2") -facility:="0"
+            | stats by (remote_ip, app_name) count() as critical_logs
+            | filter critical_logs:>0
+          keep_firing_for: 30m
+          labels:
+            severity: warning
+            job: synology-syslog
+          annotations:
+            summary: "Synology {{ $labels.app_name }} logged {{ $value }} critical message(s)"
+            description: 'Grafana → VictoriaLogs: remote_ip:="10.127.10.10" severity:<=2.'

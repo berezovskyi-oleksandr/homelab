@@ -57,6 +57,13 @@ spec:
             valid_status_codes: [200, 301, 302, 303, 307, 308, 401]
             preferred_ip_protocol: ip4
             ip_protocol_fallback: false
+        # Bare TCP handshake: used for the Synology NFS port (blackbox-nfs).
+        tcp_connect:
+          prober: tcp
+          timeout: 5s
+          tcp:
+            preferred_ip_protocol: ip4
+            ip_protocol_fallback: false
         # pihole (LAN DNS for every client) answers a recursive query.
         dns_pihole:
           prober: dns

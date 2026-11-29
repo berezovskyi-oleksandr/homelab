@@ -67,3 +67,23 @@ spec:
     static:
       targets:
         - 10.127.1.200:53   # pihole-dns LoadBalancer on Talos
+---
+# Every Talos PV is NFS from the Synology storage interface. On 2026-11-28 the
+# NAS froze and only symptom alerts reached Telegram; this is the direct signal.
+# The storage interface is firewalled to 10.127.1.0/24, which includes the Pi.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: blackbox-nfs
+  namespace: monitoring
+spec:
+  jobName: blackbox-nfs
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: tcp_connect
+  interval: 30s
+  scrapeTimeout: 10s
+  targets:
+    static:
+      targets:
+        - 10.127.10.10:2049   # synology.storage.lviv; IP so a DNS outage can't fake an NFS outage

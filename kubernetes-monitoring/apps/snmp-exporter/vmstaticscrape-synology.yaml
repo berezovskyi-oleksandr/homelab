@@ -12,7 +12,9 @@ spec:
     # the NAS over SNMP. The device address is passed as the `target` param and
     # the request is redirected to the exporter Service via relabeling below.
     - targets:
-        - "synology.storage.lviv"
+        # synology.storage.lviv by IP: the Pi resolves via pihole on Talos, so a
+        # pihole outage would otherwise look like the NAS being down.
+        - "10.127.10.10"
       scheme: http
       path: /snmp
       params:
@@ -25,7 +27,8 @@ spec:
       relabelConfigs:
         - sourceLabels: [__address__]
           targetLabel: __param_target
-        - sourceLabels: [__param_target]
-          targetLabel: instance
+        # Keep the historical instance label for dashboards and series continuity.
+        - targetLabel: instance
+          replacement: synology.storage.lviv
         - targetLabel: __address__
           replacement: snmp-exporter.monitoring.svc:9116
