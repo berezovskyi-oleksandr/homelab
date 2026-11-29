@@ -1,0 +1,598 @@
+# Saved LogsQL views for the NAS: netconsole (kernel) + syslog-ng (DSM) +
+# plug power, so nobody has to remember which source IP is which channel.
+# Generated from the SynologyKernelError regex in vmalert-logs.yaml; keep the
+# two in sync when editing either.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: synology-logs-dashboard
+  namespace: monitoring
+  labels:
+    # Picked up automatically by the Grafana dashboard sidecar (vmstack chart).
+    grafana_dashboard: "1"
+data:
+  synology-logs.json: |
+    {
+      "uid": "synology-logs",
+      "title": "Synology — logs",
+      "tags": [
+        "synology",
+        "logs"
+      ],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "editable": true,
+      "refresh": "1m",
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "links": [
+        {
+          "title": "Synology NAS Details",
+          "type": "link",
+          "url": "/d/i55CRAlMk",
+          "icon": "dashboard"
+        }
+      ],
+      "templating": {
+        "list": [
+          {
+            "name": "ds_logs",
+            "label": "Logs datasource",
+            "type": "datasource",
+            "query": "victoriametrics-logs-datasource",
+            "current": {
+              "text": "VictoriaLogs",
+              "value": "VictoriaLogs"
+            },
+            "hide": 2
+          },
+          {
+            "name": "search",
+            "label": "Search (regex, case-insensitive)",
+            "type": "textbox",
+            "query": "",
+            "current": {
+              "text": "",
+              "value": ""
+            }
+          },
+          {
+            "name": "boot",
+            "label": "Boot replay",
+            "type": "custom",
+            "query": "hide : -_msg:~\"^\\\\[\\\\s*[0-9][0-9]?[0-9]?\\\\.[0-9]+\\\\]\",show : *",
+            "current": {
+              "text": "hide",
+              "value": "-_msg:~\"^\\\\[\\\\s*[0-9][0-9]?[0-9]?\\\\.[0-9]+\\\\]\""
+            },
+            "options": [],
+            "includeAll": false,
+            "multi": false
+          }
+        ]
+      },
+      "annotations": {
+        "list": []
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "row",
+          "title": "Status",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 1
+          },
+          "panels": []
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "NFS (TCP 2049)",
+          "description": "Blackbox TCP probe from the Pi to the storage IP. SynologyNFSDown alerts on this.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "VictoriaMetrics"
+              },
+              "expr": "probe_success{job=\"blackbox-nfs\"}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "textMode": "value"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "DOWN",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "UP",
+                      "color": "green"
+                    }
+                  }
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "SNMP",
+          "description": "SNMP scrape of the NAS. SNMP + NFS down together = frozen NAS.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "gridPos": {
+            "x": 4,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "VictoriaMetrics"
+              },
+              "expr": "up{job=\"synology\"}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "textMode": "value"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "DOWN",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "UP",
+                      "color": "green"
+                    }
+                  }
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Uptime",
+          "description": "Since last boot (SNMP sysUpTime).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "VictoriaMetrics"
+              },
+              "expr": "sysUpTime{job=\"synology\"} / 100",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "graphMode": "none",
+            "colorMode": "none"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 0
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 5,
+          "type": "stat",
+          "title": "Power now",
+          "description": "Zigbee metering plug (zigbee2mqtt via Home Assistant syslog). Normal 75–105 W; a dead-flat ~56 W means the NAS is hung.",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "statsRange",
+              "expr": "\"zigbee2mqtt/Pantry::Power::Synology'\" | extract '\"power\":<watts>,' | stats avg(watts) as watts"
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "graphMode": "area",
+            "colorMode": "value"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 65
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 6,
+          "type": "stat",
+          "title": "Kernel error lines (range)",
+          "description": "Same regex as the SynologyKernelError alert, over the dashboard time range.",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 1,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "stats",
+              "expr": "remote_ip:=\"10.127.254.56\" _msg:~\"(?i)(lockup|hung_task|blocked for more than|call trace|oops|bug:|kernel panic|hardware error|machine check|edac|i/o error|exception emask|hard resetting link|ata[0-9.]+ .*(error|failed)|nvme.*(timeout|reset|abort)|disk failure|md/raid[0-9]*:md[0-9]+: .*(error|fail|degraded)|degraded|btrfs.*(error|corrupt|csum)|ext4-fs error|netdev watchdog|tx timeout|out of memory|oom-killer|rcu.*stall|medium error|blk_update_request)\" ${boot} | stats count() as kernel_errors"
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "graphMode": "none",
+            "colorMode": "background"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 7,
+          "type": "row",
+          "title": "Trends",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 24,
+            "h": 1
+          },
+          "panels": []
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "NAS power draw",
+          "description": "Dead-flat ~56 W = powered but hung (2026-11-28 16:30–17:29 EET).",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "statsRange",
+              "expr": "\"zigbee2mqtt/Pantry::Power::Synology'\" | extract '\"power\":<watts>,' | stats avg(watts) as watts",
+              "legendFormat": "watts"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          }
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "Kernel errors & DSM syslog volume",
+          "description": "Kernel errors: alert regex on netconsole. Syslog: lines per severity (0 emerg … 5 notice).",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 6,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "statsRange",
+              "expr": "remote_ip:=\"10.127.254.56\" _msg:~\"(?i)(lockup|hung_task|blocked for more than|call trace|oops|bug:|kernel panic|hardware error|machine check|edac|i/o error|exception emask|hard resetting link|ata[0-9.]+ .*(error|failed)|nvme.*(timeout|reset|abort)|disk failure|md/raid[0-9]*:md[0-9]+: .*(error|fail|degraded)|degraded|btrfs.*(error|corrupt|csum)|ext4-fs error|netdev watchdog|tx timeout|out of memory|oom-killer|rcu.*stall|medium error|blk_update_request)\" ${boot} | stats count() as kernel_errors",
+              "legendFormat": "kernel errors"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "statsRange",
+              "expr": "remote_ip:=\"10.127.10.10\" | stats by (severity) count() as syslog",
+              "legendFormat": "syslog sev {{severity}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 60,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "row",
+          "title": "Logs",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 14,
+            "w": 24,
+            "h": 1
+          },
+          "panels": []
+        },
+        {
+          "id": 11,
+          "type": "logs",
+          "title": "Kernel — netconsole (raw dmesg)",
+          "description": "printk lines sent by the kernel itself over UDP (eth0/mgmt), so they still arrive when disks/userspace are stuck. \"[uptime] msg\" format; loading the module replays the ring buffer, hidden by the boot toggle.",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 24,
+            "h": 14
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "instant",
+              "expr": "remote_ip:=\"10.127.254.56\" ${boot} _msg:~\"(?i)${search}\"",
+              "maxLines": 1000
+            }
+          ],
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "sortOrder": "Descending",
+            "enableLogDetails": true,
+            "dedupStrategy": "none",
+            "prettifyLogMessage": false
+          }
+        },
+        {
+          "id": 12,
+          "type": "logs",
+          "title": "DSM syslog — syslog-ng (kern + notice..emerg)",
+          "description": "Forwarded by /usr/local/etc/syslog-ng/patterndb.d/zz-remote-victorialogs.conf on the NAS (storage interface).",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${ds_logs}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 29,
+            "w": 24,
+            "h": 12
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "victoriametrics-logs-datasource",
+                "uid": "${ds_logs}"
+              },
+              "queryType": "instant",
+              "expr": "remote_ip:=\"10.127.10.10\" _msg:~\"(?i)${search}\"",
+              "maxLines": 1000
+            }
+          ],
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "sortOrder": "Descending",
+            "enableLogDetails": true,
+            "dedupStrategy": "none",
+            "prettifyLogMessage": false
+          }
+        }
+      ]
+    }
