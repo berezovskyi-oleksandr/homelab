@@ -114,8 +114,7 @@
         "postgres",
         "postgis/postgis",
         "redis",
-        "ghcr.io/immich-app/postgres",
-        "postgresql"
+        "ghcr.io/immich-app/postgres"
       ],
       "additionalBranchPrefix": "{{{replace '^kubernetes/(?:app|infrastructure/controllers)/([^/]+)/.*$' '$1-' packageFile}}}",
       "automerge": false,
@@ -129,8 +128,7 @@
         "postgres",
         "postgis/postgis",
         "redis",
-        "ghcr.io/immich-app/postgres",
-        "postgresql"
+        "ghcr.io/immich-app/postgres"
       ],
       "matchUpdateTypes": ["major"],
       "enabled": false
