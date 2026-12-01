@@ -19,7 +19,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-nfs
-          image: busybox:1.37
+          image: busybox:1.38
           command:
             - sh
             - -c
@@ -28,7 +28,7 @@ spec:
             - name: media
               mountPath: /media
         - name: wait-for-db
-          image: busybox:1.37
+          image: busybox:1.38
           command:
             - sh
             - -c

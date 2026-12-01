@@ -32,7 +32,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: sqlite-backup
-              image: alpine:3.21
+              image: alpine:3.24
               command:
                 - sh
                 - -c
@@ -48,7 +48,7 @@ spec:
                   mountPath: /backup
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               command:
                 - sh
                 - -c
@@ -114,7 +114,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: sqlite-backup
-              image: alpine:3.21
+              image: alpine:3.24
               command:
                 - sh
                 - -c
@@ -133,7 +133,7 @@ spec:
                   mountPath: /backup
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               command:
                 - sh
                 - -c

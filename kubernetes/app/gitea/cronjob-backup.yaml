@@ -49,7 +49,7 @@ spec:
                   mountPath: /backup
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               imagePullPolicy: IfNotPresent
               command:
                 - sh
@@ -109,7 +109,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               imagePullPolicy: IfNotPresent
               command:
                 - sh
@@ -171,7 +171,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               imagePullPolicy: IfNotPresent
               command:
                 - sh

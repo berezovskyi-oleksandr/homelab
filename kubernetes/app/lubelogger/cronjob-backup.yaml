@@ -56,7 +56,7 @@ spec:
                   memory: 256Mi
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               command:
                 - sh
                 - -c
@@ -116,7 +116,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: resticprofile
-              image: creativeprojects/resticprofile:0.32.0
+              image: creativeprojects/resticprofile:0.35.0
               command:
                 - sh
                 - -c

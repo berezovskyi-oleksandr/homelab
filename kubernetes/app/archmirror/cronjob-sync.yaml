@@ -23,7 +23,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: rsync
-              image: alpine:3.21
+              image: alpine:3.24
               command:
                 - sh
                 - -c
