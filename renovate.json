@@ -6,6 +6,7 @@
   "automergeType": "branch",
   "platformAutomerge": false,
   "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
   "ignoreTests": true,
   "assignees": ["oleksandr"],
   "gitAuthor": "Renovate Bot <renovate@whitesourcesoftware.com>",
