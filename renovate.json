@@ -118,7 +118,10 @@
         "postgresql"
       ],
       "additionalBranchPrefix": "{{{replace '^kubernetes/(?:app|infrastructure/controllers)/([^/]+)/.*$' '$1-' packageFile}}}",
-      "automerge": false
+      "automerge": false,
+      "prBodyNotes": [
+        "**Database image.** After merge: `ALTER EXTENSION <ext> UPDATE` for versioned extensions (postgis, vchord), and if the base OS changed (`collation version mismatch` warning) take a backup, `REINDEX DATABASE`, then `ALTER DATABASE <db> REFRESH COLLATION VERSION` for every database incl. postgres and template1."
+      ]
     },
     {
       "description": "Databases: majors disabled",
