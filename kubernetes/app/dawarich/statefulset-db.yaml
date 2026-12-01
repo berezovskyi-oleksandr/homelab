@@ -24,7 +24,7 @@ spec:
         - name: postgres
           # Dawarich requires PostGIS; the Debian variant keeps the postgres user at UID 999
           # (the alpine variant upstream uses has 70). The image creates the postgis extension in POSTGRES_DB.
-          image: postgis/postgis:17-3.5
+          image: postgis/postgis:17-3.7
           imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_USER
