@@ -20,7 +20,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: pg-dump-sonarr
-              image: postgres:14.21
+              image: postgres:14.25
               env:
                 - name: PGHOST
                   value: sonarr-db
@@ -47,7 +47,7 @@ spec:
                 - name: backup-tmp
                   mountPath: /backup
             - name: pg-dump-radarr
-              image: postgres:14.21
+              image: postgres:14.25
               env:
                 - name: PGHOST
                   value: radarr-db
@@ -74,7 +74,7 @@ spec:
                 - name: backup-tmp
                   mountPath: /backup
             - name: pg-dump-prowlarr
-              image: postgres:14.21
+              image: postgres:14.25
               env:
                 - name: PGHOST
                   value: prowlarr-db
@@ -101,7 +101,7 @@ spec:
                 - name: backup-tmp
                   mountPath: /backup
             - name: pg-dump-seerr
-              image: postgres:14.21
+              image: postgres:14.25
               env:
                 - name: PGHOST
                   value: seerr-db

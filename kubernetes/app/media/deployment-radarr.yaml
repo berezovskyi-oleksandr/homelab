@@ -34,7 +34,7 @@ spec:
             - -c
             - until nc -z radarr-db 5432; do echo "Waiting for database..."; sleep 2; done
         - name: init-log-db
-          image: postgres:14.21
+          image: postgres:14.25
           env:
             - name: PGHOST
               value: radarr-db
