@@ -35,6 +35,9 @@ spec:
                   key: GITSYNC_REPO
             - name: GITSYNC_ROOT
               value: "/git"
+            # git >= 2.35.2 refuses repos it doesn't own; /git is a root-owned emptyDir (fsGroup)
+            - name: GITSYNC_GIT_CONFIG
+              value: "safe.directory:*"
             - name: GITSYNC_REF
               value: "gh-pages"
             - name: GITSYNC_LINK
@@ -111,6 +114,9 @@ spec:
                   key: GITSYNC_REPO
             - name: GITSYNC_ROOT
               value: "/git"
+            # git >= 2.35.2 refuses repos it doesn't own; /git is a root-owned emptyDir (fsGroup)
+            - name: GITSYNC_GIT_CONFIG
+              value: "safe.directory:*"
             - name: GITSYNC_REF
               value: "gh-pages"
             - name: GITSYNC_LINK
