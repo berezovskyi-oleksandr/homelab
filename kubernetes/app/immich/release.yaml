@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: immich
         namespace: flux-system
-      version: 0.10.3
+      version: 0.13.4
   interval: 1m0s
   targetNamespace: immich
   values:
