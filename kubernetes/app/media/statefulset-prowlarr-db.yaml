@@ -22,7 +22,7 @@ spec:
         fsGroup: 100
       containers:
         - name: postgres
-          image: postgres:14.25
+          image: postgres:18.7
           env:
             - name: POSTGRES_DB
               valueFrom:
@@ -39,8 +39,9 @@ spec:
                 secretKeyRef:
                   name: media-db-credentials
                   key: PROWLARR_DB_PASSWORD
+            # PG18 cluster (dump/restore from 14 on 2026-12-01); old pgdata removed after verification
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/data/pgdata18
           ports:
             - containerPort: 5432
               name: postgres

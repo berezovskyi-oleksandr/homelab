@@ -25,7 +25,7 @@ spec:
             - -c
             - until nc -z prowlarr-db 5432; do echo "Waiting for database..."; sleep 2; done
         - name: init-log-db
-          image: postgres:14.25
+          image: postgres:18.7
           env:
             - name: PGHOST
               value: prowlarr-db
