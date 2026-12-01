@@ -8,13 +8,18 @@ spec:
   chart:
     spec:
       chart: traefik
-      version: 39.0.9
+      version: 43.0.0
       reconcileStrategy: ChartVersion
       sourceRef:
         kind: HelmRepository
         name: traefik
         namespace: flux-system
   interval: 1m0s
+  # CRDs ship in the chart's crds/ dir, which Helm skips on upgrade by default
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     updateStrategy:
       type: Recreate
@@ -30,7 +35,8 @@ spec:
     additionalArguments:
       - "--entryPoints.websecure.http.middlewares=traefik-hsts@kubernetescrd"
     service:
-      type: ClusterIP
+      spec:
+        type: ClusterIP
     ports:
       web:
         hostPort: 80
