@@ -10,7 +10,7 @@ metadata:
 spec:
   # Lockstep with the stack's vmalert (victoria-metrics-k8s-stack chart pin).
   image:
-    tag: v1.145.0
+    tag: v1.157.0
   selectAllByDefault: false
   ruleSelector:
     matchLabels:
