@@ -88,6 +88,20 @@ spec:
           # chart default derives it from a Grafana ingress we don't have.
           external.url: http://10.127.1.50:30300
 
+    # Synced from kube-prometheus by the sync-job (chart >= 0.95); drop the
+    # ones for platforms/tools this stack doesn't run.
+    defaultDashboards:
+      dashboards:
+        k8s-resources-windows-cluster: {enabled: false}
+        k8s-resources-windows-namespace: {enabled: false}
+        k8s-resources-windows-pod: {enabled: false}
+        k8s-windows-cluster-rsrc-use: {enabled: false}
+        k8s-windows-node-rsrc-use: {enabled: false}
+        nodes-aix: {enabled: false}
+        nodes-darwin: {enabled: false}
+        prometheus: {enabled: false}
+        prometheus-remote-write: {enabled: false}
+
     defaultRules:
       rules:
         # Upstream text assumes service-discovered targets; static scrapes
