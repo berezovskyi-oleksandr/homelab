@@ -70,6 +70,14 @@ spec:
       spec:
         externalLabels:
           cluster: rpi
+        # No CPU limit: the operator default (200m) throttles the scrape loop
+        # (CPUThrottlingHigh after the 0.99 upgrade), same as on Talos.
+        resources:
+          requests:
+            cpu: 50m
+            memory: 200Mi
+          limits:
+            memory: 500Mi
 
     vmalert:
       enabled: true
