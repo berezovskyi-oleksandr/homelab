@@ -200,9 +200,7 @@ spec:
 
     image:
       # renovate: currentValue=1.27.3-rootless currentDigest=sha256:1c17ecaead42eb3b5391553d8708103a4beb0e86edf5b9ebc1eb269c318845f2
-
       tag: 1.27.3
-
       digest: sha256:1c17ecaead42eb3b5391553d8708103a4beb0e86edf5b9ebc1eb269c318845f2
       rootless: true
       pullPolicy: IfNotPresent

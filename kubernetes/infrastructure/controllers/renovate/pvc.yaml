@@ -1,0 +1,15 @@
+# Renovate cache across runs: Docker Hub tag/label cache (fewer anonymous
+# manifest GETs, whose 429 aborts the whole run) and containerbase tool
+# downloads (flux CLI for gotk-components updates).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: renovate-cache
+  namespace: renovate
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

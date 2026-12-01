@@ -6,7 +6,10 @@ metadata:
   labels:
     app: renovate
 spec:
-  schedule: "0 */6 * * *"
+  # Off the top of the hour: GHCR throttles hardest at :00, when every updater runs.
+  # Monday 00:23 UTC is the only run inside the weekly Renovate self-update window.
+  schedule: "23 */6 * * *"
+  timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
@@ -18,9 +21,18 @@ spec:
             app: renovate
         spec:
           restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 12021
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: renovate
-              image: renovate/renovate:39
+              image: renovate/renovate:45.6.6
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
               env:
                 - name: RENOVATE_PLATFORM
                   value: gitea
@@ -40,9 +52,18 @@ spec:
                       key: github-com-token
                 - name: LOG_LEVEL
                   value: info
+                - name: RENOVATE_CACHE_DIR
+                  value: /cache
+              volumeMounts:
+                - name: cache
+                  mountPath: /cache
               resources:
                 requests:
                   memory: 512Mi
                   cpu: 500m
                 limits:
                   memory: 1Gi
+          volumes:
+            - name: cache
+              persistentVolumeClaim:
+                claimName: renovate-cache

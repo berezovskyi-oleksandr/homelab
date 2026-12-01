@@ -1,23 +1,205 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    ":semanticCommits",
-    "local>oleksandr/homelab//kubernetes/app/jellyfin/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/media/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/immich/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/gitea/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/homepage/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/vikunja/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/paperless/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/lubelogger/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/podsync/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/reitti/renovate.json",
-    "local>oleksandr/homelab//kubernetes/app/dawarich/renovate.json"
-  ],
-  "enabledManagers": ["kubernetes", "custom.regex"],
+  "extends": ["config:recommended", ":semanticCommits"],
+  "enabledManagers": ["kubernetes", "flux", "terraform", "custom.regex"],
+  "configMigration": true,
   "automergeType": "branch",
+  "platformAutomerge": false,
+  "prConcurrentLimit": 0,
   "ignoreTests": true,
   "assignees": ["oleksandr"],
-  "gitAuthor": "Renovate Bot <renovate@whitesourcesoftware.com>"
+  "gitAuthor": "Renovate Bot <renovate@whitesourcesoftware.com>",
+  "logLevelRemap": [
+    {
+      "description": "HelmRepository victoria-metrics is defined in both clusters with the same URL",
+      "matchMessage": "/^Excess registryUrls found for datasource lookup/",
+      "newLogLevel": "debug"
+    }
+  ],
+  "kubernetes": {
+    "managerFilePatterns": ["/^kubernetes(-monitoring)?/.+\\.ya?ml$/"]
+  },
+  "flux": {
+    "managerFilePatterns": ["/^kubernetes(-monitoring)?/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tags annotated with '# renovate: datasource=<ds> depName=<name>' on the line above a tag:/version: key",
+      "managerFilePatterns": ["/^kubernetes(-monitoring)?/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*(?:tag|version):[ \\t]*[\"']?(?<currentValue>[^\\s\"'@]+)[\"']?"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}{{#if (equals datasource 'docker')}}docker{{else}}semver-coerced{{/if}}{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Gitea rootless image: tag + digest; the chart appends -rootless to the tag itself",
+      "managerFilePatterns": ["/^kubernetes/app/gitea/release\\.yaml$/"],
+      "matchStrings": [
+        "(?<indentation>[ \\t]*)# renovate: currentValue=(?<currentValue>\\S+) currentDigest=(?<currentDigest>sha256:[a-f0-9]{64})\\s*\\n\\s*tag: \\S+\\s*\\n\\s*digest: \\S+"
+      ],
+      "depNameTemplate": "gitea/gitea",
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "{{indentation}}# renovate: currentValue={{newValue}} currentDigest={{#if newDigest}}{{{newDigest}}}{{else}}{{{currentDigest}}}{{/if}}\n{{indentation}}tag: {{{replace '-rootless$' '' newValue}}}\n{{indentation}}digest: {{#if newDigest}}{{{newDigest}}}{{else}}{{{currentDigest}}}{{/if}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Commit scope: k8s/<app>",
+      "matchFileNames": ["kubernetes/app/*/**"],
+      "semanticCommitScope": "k8s/{{{replace '^kubernetes/app/([^/]+)/.*$' '$1' packageFile}}}"
+    },
+    {
+      "description": "Commit scope: k8s/infrastructure/<controller>",
+      "matchFileNames": ["kubernetes/infrastructure/*/*/**"],
+      "semanticCommitScope": "k8s/infrastructure/{{{replace '^kubernetes/infrastructure/(?:controllers|configs)/([^/]+)/.*$' '$1' packageFile}}}"
+    },
+    {
+      "description": "Commit scope: k8s/flux",
+      "matchFileNames": ["kubernetes/flux-system/**"],
+      "semanticCommitScope": "k8s/flux"
+    },
+    {
+      "description": "Separate branches for the monitoring cluster",
+      "matchFileNames": ["kubernetes-monitoring/**"],
+      "additionalBranchPrefix": "mon-"
+    },
+    {
+      "description": "Commit scope: mon/<app>",
+      "matchFileNames": ["kubernetes-monitoring/apps/*/**"],
+      "semanticCommitScope": "mon/{{{replace '^kubernetes-monitoring/apps/([^/]+)/.*$' '$1' packageFile}}}"
+    },
+    {
+      "description": "Commit scope: mon/flux",
+      "matchFileNames": ["kubernetes-monitoring/flux-system/**"],
+      "semanticCommitScope": "mon/flux"
+    },
+    {
+      "description": "Commit scope: terraform",
+      "matchFileNames": ["terraform/**"],
+      "semanticCommitScope": "terraform"
+    },
+    {
+      "description": "Charts read the same whether they come from an HTTPS or an OCI repository",
+      "matchDepTypes": ["HelmChart"],
+      "commitMessageTopic": "Helm chart {{depName}}"
+    },
+    {
+      "description": "Flux controllers are updated as a whole by the flux manager (fluxcd/flux2), not image by image",
+      "matchManagers": ["kubernetes"],
+      "matchFileNames": ["**/gotk-components.yaml"],
+      "enabled": false
+    },
+    {
+      "description": "Default: patch/minor/digest automerge, major as PR",
+      "matchUpdateTypes": ["patch", "minor", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "0.x: a minor bump is breaking under semver, so it goes through a PR",
+      "matchCurrentVersion": "/^v?0\\./",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "0.0.x: every bump is breaking under semver",
+      "matchCurrentVersion": "/^v?0\\.0\\./",
+      "automerge": false
+    },
+    {
+      "description": "Databases: patch/minor as PR, one branch per app, no automerge; majors need a manual data migration",
+      "matchDepNames": [
+        "postgres",
+        "postgis/postgis",
+        "redis",
+        "ghcr.io/immich-app/postgres",
+        "postgresql"
+      ],
+      "additionalBranchPrefix": "{{{replace '^kubernetes/(?:app|infrastructure/controllers)/([^/]+)/.*$' '$1-' packageFile}}}",
+      "automerge": false
+    },
+    {
+      "description": "Databases: majors disabled",
+      "matchDepNames": [
+        "postgres",
+        "postgis/postgis",
+        "redis",
+        "ghcr.io/immich-app/postgres",
+        "postgresql"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "immich postgres tags are <pg major>-vectorchord<x.y.z>[-pgvectors0.2.0]; PG major stays major (disabled)",
+      "matchDepNames": ["ghcr.io/immich-app/postgres"],
+      "versioning": "regex:^(?<major>\\d+)-vectorchord(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)(?<compatibility>-pgvectors0\\.2\\.0)?$"
+    },
+    {
+      "description": "postgis tags are <pg major>-<postgis major>.<minor>",
+      "matchDepNames": ["postgis/postgis"],
+      "versioning": "regex:^(?<major>\\d+)-(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Helper images: one cross-app branch, patch/minor automerge",
+      "matchDepNames": ["busybox", "alpine", "creativeprojects/resticprofile"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "helper images",
+      "semanticCommitScope": "k8s",
+      "additionalBranchPrefix": "",
+      "automerge": true
+    },
+    {
+      "description": "Renovate itself: once a week, Monday 00:23 UTC run. No minimumReleaseAge: Docker Hub 403s past page 10 of tags, the fallback has no timestamps, and the update would stay pending forever.",
+      "matchDepNames": ["renovate/renovate"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "schedule": ["* 0-5 * * 1"],
+      "automergeSchedule": ["* 0-5 * * 1"],
+      "prPriority": 10
+    },
+    {
+      "description": "Gitea and act-runner charts: PR only; both releases carry postRenderer patches keyed to chart internals (actions 0.1.4 renames the runner StatefulSet and values)",
+      "matchFileNames": ["kubernetes/app/gitea/**"],
+      "matchDepNames": ["gitea", "actions"],
+      "matchDepTypes": ["HelmChart"],
+      "automerge": false
+    },
+    {
+      "description": "victoria-metrics-k8s-stack: both clusters in lockstep, one PR",
+      "matchDepNames": ["victoria-metrics-k8s-stack"],
+      "groupName": "victoria-metrics-k8s-stack",
+      "semanticCommitScope": "mon",
+      "additionalBranchPrefix": "",
+      "automerge": false,
+      "prBodyNotes": [
+        "Bump `image.tag` in `kubernetes-monitoring/apps/monitoring/vmalert-logs.yaml` to the vmalert version of the new chart."
+      ]
+    },
+    {
+      "description": "Intel device plugin operator and GPU plugin move together",
+      "matchDepNames": ["intel-device-plugins-operator", "intel-device-plugins-gpu"],
+      "groupName": "intel-device-plugins"
+    },
+    {
+      "description": "lscr.io is a GHCR front, and GHCR throttles the linuxserver namespace (429 aborts the whole run since 44.238.1). Look the same images up on Docker Hub.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/**"],
+      "overridePackageName": "{{{replace 'lscr.io/' 'docker.io/' packageName}}}"
+    },
+    {
+      "matchDepNames": ["lscr.io/linuxserver/qbittorrent"],
+      "allowedVersions": "<10.0.0"
+    },
+    {
+      "description": "Keep the alpine suffix moving: 1.30.0-alpine3.23 -> 1.31.2-alpine3.24",
+      "matchDepNames": ["nginxinc/nginx-unprivileged"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-alpine(?<build>\\d+)\\.(?<revision>\\d+)$"
+    },
+    {
+      "description": "The image is published as both vX.Y.Z and X.Y.Z; stay on the v-prefixed tags",
+      "matchDepNames": ["klutchell/dnscrypt-proxy"],
+      "allowedVersions": "/^v/"
+    }
+  ]
 }

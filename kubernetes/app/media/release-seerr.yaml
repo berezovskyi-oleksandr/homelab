@@ -18,6 +18,7 @@ spec:
   targetNamespace: media
   values:
     image:
+      # renovate: datasource=docker depName=ghcr.io/seerr-team/seerr
       tag: v3.5.2
     podLabels:
       app: seerr
