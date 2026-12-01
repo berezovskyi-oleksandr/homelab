@@ -1,4 +1,10 @@
-resource "proxmox_virtual_environment_download_file" "talos_iso" {
+# Renamed in bpg/proxmox 0.98; the old name goes away in 1.0. Drop the moved block after the next apply.
+moved {
+  from = proxmox_virtual_environment_download_file.talos_iso
+  to   = proxmox_download_file.talos_iso
+}
+
+resource "proxmox_download_file" "talos_iso" {
   content_type = "iso"
   datastore_id = "local"
   node_name    = "pve"
@@ -21,7 +27,7 @@ resource "proxmox_virtual_environment_vm" "talos-vm" {
   on_boot   = true
 
   bios       = "ovmf"
-  machine    = "i440fx"
+  machine    = "pc" # Proxmox UI calls this i440fx; the API/provider value is pc
   boot_order = ["scsi0", "ide3"]
 
   cpu {
@@ -44,7 +50,7 @@ resource "proxmox_virtual_environment_vm" "talos-vm" {
 
   cdrom {
     interface = "ide3"
-    file_id   = proxmox_virtual_environment_download_file.talos_iso.id
+    file_id   = proxmox_download_file.talos_iso.id
   }
 
   disk {
@@ -82,10 +88,13 @@ resource "talos_machine_secrets" "secrets" {
 data "talos_machine_configuration" "machine-config" {
   for_each = var.clusters
 
-  cluster_name     = "talos-${each.key}"
-  machine_type     = "controlplane"
-  cluster_endpoint = "https://${each.value.hostname}:6443"
-  machine_secrets  = talos_machine_secrets.secrets[each.key].machine_secrets
+  cluster_name = "talos-${each.key}"
+  machine_type = "controlplane"
+  # Pin the config contract to what the node runs, so provider upgrades don't change the generated config
+  talos_version      = "v1.12.5"
+  kubernetes_version = "1.35.0"
+  cluster_endpoint   = "https://${each.value.hostname}:6443"
+  machine_secrets    = talos_machine_secrets.secrets[each.key].machine_secrets
 
   config_patches = [
     yamlencode({

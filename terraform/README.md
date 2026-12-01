@@ -14,8 +14,8 @@ Provisions a Talos Linux VM on Proxmox and bootstraps the Kubernetes control pla
 
 | Provider | Version |
 |----------|---------|
-| `bpg/proxmox` | 0.95.0 |
-| `siderolabs/talos` | 0.10.1 |
+| `bpg/proxmox` | 0.124.0 |
+| `siderolabs/talos` | 0.12.0 |
 
 ## Variables
 
