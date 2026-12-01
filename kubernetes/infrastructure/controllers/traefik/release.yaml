@@ -34,6 +34,10 @@ spec:
         enabled: true
     additionalArguments:
       - "--entryPoints.websecure.http.middlewares=traefik-hsts@kubernetescrd"
+      # Drop headers aliasing others (Remote_User for Remote-User): WSGI/PHP backends read them as the
+      # forward-auth headers Authelia asserts, so a client could spoof them.
+      - "--entryPoints.web.http.aliasHeadersStrategy=delete"
+      - "--entryPoints.websecure.http.aliasHeadersStrategy=delete"
     service:
       spec:
         type: ClusterIP
