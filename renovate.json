@@ -163,7 +163,7 @@
       "prPriority": 10
     },
     {
-      "description": "Gitea and act-runner charts: PR only; both releases carry postRenderer patches keyed to chart internals (actions 0.1.4 renames the runner StatefulSet and values)",
+      "description": "Gitea and act-runner charts: PR only; Gitea hosts this repo and Renovate itself, and chart bumps have renamed resources/values before (actions 0.1.4)",
       "matchFileNames": ["kubernetes/app/gitea/**"],
       "matchDepNames": ["gitea", "actions"],
       "matchDepTypes": ["HelmChart"],
