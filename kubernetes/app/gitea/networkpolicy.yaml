@@ -95,7 +95,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: actions-act-runner
+              app.kubernetes.io/name: actions-runner
       ports:
         - port: 3000
 ---

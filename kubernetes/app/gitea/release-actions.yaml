@@ -23,19 +23,9 @@ spec:
       retries: 3
   dependsOn:
     - name: gitea
-  # chart 0.1.0 has a broken `global.storageClass` helper (extra newline breaks YAML),
-  # so we set storageClassName via a kustomize patch instead.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: StatefulSet
-              name: gitea-gitea-actions-act-runner
-            patch: |
-              - op: add
-                path: /spec/volumeClaimTemplates/0/spec/storageClassName
-                value: nfs-synology-ssd
   values:
+    global:
+      storageClass: nfs-synology-ssd
     enabled: true
     giteaRootURL: http://gitea-gitea-http.gitea.svc.cluster.local:3000
     existingSecret: gitea-runner-token
@@ -51,7 +41,7 @@ spec:
           memory: 256Mi
         limits:
           memory: 2Gi
-      actRunner:
+      runner:
         config: |
           log:
             level: info
