@@ -67,7 +67,7 @@ spec:
               memory: 128Mi
       containers:
         - name: nginx
-          image: nginxinc/nginx-unprivileged:1.30.0-alpine3.23
+          image: nginxinc/nginx-unprivileged:1.31.7-alpine3.24
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
