@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: actions
-      version: 0.1.0
+      version: 0.1.4
       reconcileStrategy: ChartVersion
       sourceRef:
         kind: HelmRepository
