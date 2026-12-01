@@ -27,7 +27,7 @@ spec:
               mountPath: /data
       containers:
         - name: pihole
-          image: pihole/pihole:2026.07.2
+          image: pihole/pihole:2026.11.0
           envFrom:
             - configMapRef:
                 name: pihole-config
