@@ -20,7 +20,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: pg-dump
-              image: postgis/postgis:17-3.5
+              image: postgis/postgis:17-3.7
               imagePullPolicy: IfNotPresent
               env:
                 - name: PGHOST
