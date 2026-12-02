@@ -125,6 +125,9 @@ spec:
               value: "1"
             - name: GITSYNC_PERIOD
               value: "30s"
+            # Ride out Gitea restarts (~10 min) instead of exiting on the first failed fetch
+            - name: GITSYNC_MAX_FAILURES
+              value: "20"
             - name: GITSYNC_USERNAME
               valueFrom:
                 secretKeyRef:
