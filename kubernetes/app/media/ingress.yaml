@@ -10,6 +10,7 @@ spec:
   forwardAuth:
     address: http://authelia-authelia.authelia.svc.cluster.local/api/verify?auth=basic
     trustForwardHeader: true
+    maxResponseBodySize: 2097152 # same as the Authelia chart sets
     authResponseHeaders:
       - Remote-User
       - Remote-Groups
