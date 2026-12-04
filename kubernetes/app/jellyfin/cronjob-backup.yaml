@@ -32,7 +32,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: sqlite-backup
-              image: alpine:3.24
+              image: alpine:3.25
               command:
                 - sh
                 - -c
@@ -114,7 +114,7 @@ spec:
           restartPolicy: OnFailure
           initContainers:
             - name: sqlite-backup
-              image: alpine:3.24
+              image: alpine:3.25
               command:
                 - sh
                 - -c
