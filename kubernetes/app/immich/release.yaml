@@ -15,6 +15,11 @@ spec:
         namespace: flux-system
       version: 0.13.4
   interval: 1m0s
+  # The chart schema has a remote $ref, which helm-controller refuses to resolve
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   targetNamespace: immich
   values:
     controllers:
@@ -28,7 +33,7 @@ spec:
           main:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.3
+              tag: v4.0.0
             resources:
               requests:
                 cpu: 100m
@@ -73,6 +78,13 @@ spec:
             - hosts:
                 - ${IMMICH_HOST}
               secretName: immich-tls
+      persistence:
+        cache:
+          enabled: true
+          storageClass: local-path
+          accessMode: ReadWriteOnce
+          size: 5Gi
+          type: persistentVolumeClaim
     machine-learning:
       enabled: true
       controllers:
