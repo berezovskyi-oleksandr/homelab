@@ -77,7 +77,7 @@ spec:
 
     image:
       # renovate: datasource=docker depName=freikin/dawarich
-      tag: "1.26.2"
+      tag: "1.26.4"
 
     keyBase:
       existingSecret: dawarich-credentials    # key: value
