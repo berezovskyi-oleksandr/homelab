@@ -33,6 +33,9 @@ spec:
           env:
             - name: TZ
               value: Europe/Kyiv
+            # info logs request bodies, including indexer logins
+            - name: LOG_LEVEL
+              value: warning
           ports:
             - containerPort: 8191
               name: http
