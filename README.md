@@ -49,7 +49,7 @@ homelab-v2/
 | **Gitea** | Self-hosted Git service |
 | **Immich** | Photo and video management with face recognition |
 | **Jellyfin** | Media streaming with Intel GPU hardware transcoding |
-| **Media Stack** | Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent — automated media acquisition |
+| **Media Stack** | Sonarr, Radarr, Lidarr, Prowlarr, FlareSolverr, qBittorrent — automated media acquisition |
 | **Paperless-ngx** | Document management with OCR |
 | **Pi-hole** | DNS sinkhole with ad blocking and encrypted DNS via dnscrypt-proxy |
 | **LubeLogger** | Vehicle maintenance tracker |

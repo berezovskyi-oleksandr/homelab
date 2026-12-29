@@ -142,6 +142,24 @@ spec:
             matchLabels:
               app: lidarr
 ---
+# flaresolverr: only reachable from prowlarr
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prowlarr-to-flaresolverr
+  namespace: media
+spec:
+  podSelector:
+    matchLabels:
+      app: flaresolverr
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: prowlarr
+---
 # Allow prowlarr and seerr to reach sonarr, radarr, lidarr, and qbittorrent
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

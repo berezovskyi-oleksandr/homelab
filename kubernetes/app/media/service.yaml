@@ -58,6 +58,23 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: flaresolverr
+  namespace: media
+  labels:
+    app: flaresolverr
+spec:
+  type: ClusterIP
+  ports:
+    - name: 8191-8191
+      port: 8191
+      targetPort: 8191
+      protocol: TCP
+  selector:
+    app: flaresolverr
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: sonarr
   namespace: media
   labels:
