@@ -43,6 +43,10 @@ spec:
                 secretKeyRef:
                   name: lidarr-credentials
                   key: LIDARR_API_KEY
+            # Lidarr identifies the split tracks before answering; the default 10s
+            # is too short for multi-disc albums and the import never starts
+            - name: UN_LIDARR_0_TIMEOUT
+              value: 10m
             - name: UN_LIDARR_0_PATHS_0
               value: /music/downloads/complete/lidarr
             - name: UN_LIDARR_0_SPLIT_FLAC
