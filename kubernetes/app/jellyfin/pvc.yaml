@@ -57,3 +57,18 @@ spec:
   resources:
     requests:
       storage: 1Ti
+---
+# Music library managed by Lidarr (NFS)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-music
+  namespace: jellyfin
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: jellyfin-music-nfs
+  resources:
+    requests:
+      storage: 1Ti

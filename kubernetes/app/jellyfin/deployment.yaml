@@ -96,6 +96,11 @@ spec:
             - name: media
               mountPath: /media
               subPath: complete
+            # Lidarr owns the files and their tags
+            - name: music
+              mountPath: /music
+              subPath: library
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -109,3 +114,6 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: jellyfin-media
+        - name: music
+          persistentVolumeClaim:
+            claimName: jellyfin-music

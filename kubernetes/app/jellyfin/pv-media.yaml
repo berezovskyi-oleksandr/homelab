@@ -17,3 +17,23 @@ spec:
   nfs:
     server: synology.storage.lviv
     path: ${MEDIA_NFS_PATH}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: jellyfin-music-nfs
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - hard
+    - noatime
+    - timeo=30
+    - retrans=3
+  nfs:
+    server: synology.storage.lviv
+    path: ${MUSIC_NFS_PATH}
