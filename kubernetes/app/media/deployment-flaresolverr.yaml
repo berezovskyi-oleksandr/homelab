@@ -56,5 +56,6 @@ spec:
             requests:
               cpu: 50m
               memory: 256Mi
+            # One Cloudflare challenge peaks at ~1Gi, two in parallel at ~1.9Gi
             limits:
-              memory: 1Gi
+              memory: 2Gi
