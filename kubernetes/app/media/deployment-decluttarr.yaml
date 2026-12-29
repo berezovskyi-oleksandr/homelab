@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decluttarr
+  namespace: media
+  labels:
+    app: decluttarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: decluttarr
+  template:
+    metadata:
+      labels:
+        app: decluttarr
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1027
+        runAsGroup: 100
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: decluttarr
+          image: ghcr.io/manimatter/decluttarr:v2.2.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Europe/Kyiv
+            - name: LIDARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: lidarr-credentials
+                  key: LIDARR_API_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: logs
+              mountPath: /app/logs
+      volumes:
+        - name: config
+          configMap:
+            name: decluttarr-config
+        - name: logs
+          emptyDir: {}

@@ -1,0 +1,38 @@
+# Keeps Lidarr's queue moving without manual work: drops and blocklists downloads
+# nobody seeds or that cannot be imported (Lidarr then searches for a replacement) and keeps looking for
+# missing albums. Sonarr and Radarr are deliberately not listed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: decluttarr-config
+  namespace: media
+data:
+  config.yaml: |
+    general:
+      log_level: INFO
+      test_run: false
+      timer: 60 # minutes
+    job_defaults:
+      max_strikes: 24 # hourly checks in a row, so about a day without any seeds
+      min_days_between_searches: 7
+      max_concurrent_searches: 3
+    jobs:
+      remove_stalled:
+      remove_metadata_missing:
+      remove_failed_downloads:
+      # A day is plenty for Unpackerr to split and import an image; what is still
+      # stuck by then (ISO, WavPack+CUE, wrong album) never imports on its own.
+      # The library holds copies, so removing the torrent loses nothing imported.
+      remove_failed_imports:
+        max_strikes: 24
+        message_patterns:
+          - "No files found are eligible for import*"
+          - "Couldn't find similar album*"
+      search_missing:
+    instances:
+      lidarr:
+        - base_url: http://lidarr:8686
+          api_key: !ENV LIDARR_API_KEY
+    download_clients:
+      qbittorrent:
+        - base_url: http://qbittorrent:8114
