@@ -118,7 +118,7 @@ spec:
             matchLabels:
               app: media-backup
 ---
-# Allow prowlarr to receive connections from sonarr, radarr, and lidarr
+# Allow prowlarr to receive connections from sonarr, radarr, lidarr, and its title proxy
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -141,6 +141,30 @@ spec:
         - podSelector:
             matchLabels:
               app: lidarr
+        - podSelector:
+            matchLabels:
+              app: prowlarr-titles
+---
+# prowlarr-titles: only reachable from lidarr and prowlarr
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prowlarr-titles
+  namespace: media
+spec:
+  podSelector:
+    matchLabels:
+      app: prowlarr-titles
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: lidarr
+        - podSelector:
+            matchLabels:
+              app: prowlarr
 ---
 # flaresolverr: only reachable from prowlarr
 apiVersion: networking.k8s.io/v1

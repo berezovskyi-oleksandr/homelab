@@ -1,0 +1,37 @@
+# Lidarr only recognises "Discography"/"Discografia" in release titles, so its
+# Prowlarr traffic goes through this proxy, which translates the Cyrillic word.
+# sub_filter ignores case for ASCII only, hence the separate spellings.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prowlarr-titles
+  namespace: media
+data:
+  default.conf: |
+    server {
+      listen 9696;
+
+      location = /healthz {
+        access_log off;
+        return 200;
+      }
+
+      location / {
+        proxy_pass http://prowlarr:9696;
+        # Prowlarr builds download links from Host, so they come back through here too
+        proxy_set_header Host $http_host;
+        # sub_filter cannot rewrite compressed responses
+        proxy_set_header Accept-Encoding "";
+        # Searches through FlareSolverr can be slow
+        proxy_read_timeout 180s;
+
+        sub_filter_types application/rss+xml application/xml text/xml;
+        sub_filter_once off;
+        sub_filter "Дискография" "Discography";
+        sub_filter "дискография" "Discography";
+        sub_filter "ДИСКОГРАФИЯ" "Discography";
+        sub_filter "Дискографія" "Discography";
+        sub_filter "дискографія" "Discography";
+        sub_filter "ДИСКОГРАФІЯ" "Discography";
+      }
+    }

@@ -58,6 +58,23 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: prowlarr-titles
+  namespace: media
+  labels:
+    app: prowlarr-titles
+spec:
+  type: ClusterIP
+  ports:
+    - name: 9696-9696
+      port: 9696
+      targetPort: 9696
+      protocol: TCP
+  selector:
+    app: prowlarr-titles
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: flaresolverr
   namespace: media
   labels:
