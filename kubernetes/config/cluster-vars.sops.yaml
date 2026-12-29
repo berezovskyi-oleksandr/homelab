@@ -34,6 +34,8 @@ stringData:
     REITTI_HOST: ENC[AES256_GCM,data:Zx0T6aUL/v6ogX1miRxzDmDQ31EImg==,iv:0LBRaaG1FHBXFWrtDX8Z6Cs75BEA7hNYm5FFrBHhyYk=,tag:Tup6HoL6E+L9GJKmv3x17Q==,type:str]
     DAWARICH_HOST: ENC[AES256_GCM,data:Gpt9acoks8gnlvHnMLsFhH18fzu0sLjp,iv:QrJd20KcFtMlWarCgMVv1riUlJF3Qj/aYa2vJQizmpg=,tag:JTmmJHZ9u4ecg3/8frYSEA==,type:str]
     POD_CIDR: ENC[AES256_GCM,data:TX6OQd+8IlgAk2C2kQ==,iv:F+sDxOPvWg3dgPB8NlzfpC7toY88FBeKXzjgUSk1H8M=,tag:NUdzsKszagRhG2+U4YlOcw==,type:str]
+    LIDARR_HOST: ENC[AES256_GCM,data:vhRh6k1DQ3dp36jNOZX0Bzei6PIXcw==,iv:RNw/U0398aSgwgwmjm/dObsZuGgLiqK5O23N0rrZXl8=,tag:WHueR6pjXcxpjk7/1PH8sw==,type:str]
+    MUSIC_NFS_PATH: ENC[AES256_GCM,data:JwH/+uHs40wu/2e+tGU=,iv:qLbPEW1P6qdsVOsHnxaoNGk/IdchZyUgxxYa4X99Ons=,tag:U/rbjhPXaNQqIQuMky2qcQ==,type:str]
 sops:
     age:
         - enc: |
@@ -46,6 +48,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1zffnskvuezntkk703a0pyxsd5m8vx2hm33dr47wdfy8mn4fdw4sqgw0jgc
     encrypted_regex: ^(data|stringData|email)$
-    lastmodified: "2026-11-13T19:49:09Z"
-    mac: ENC[AES256_GCM,data:bEiNXcvadHTb7ev/Pv4ZSG0k5ssQo9niyRHsgbcM12OAwEUByGdrpHGmB1xtw7Zn97ESbfEo4d92ttJ1x7Yx/mz4L3oMIzkYK3Ps5/IBAgdUaHIHVRSyxrDLz+ARHTjLZ2AJ2M6M0j1shRqLMJOi7m3Pd4izZQIFQlrDy0u29TE=,iv:ULvpIDMd4gCTDOUwGjoedwoGuWR5mslwrnTOJ0th39M=,tag:VH3T+yhNstiru9R28tcURg==,type:str]
+    lastmodified: "2026-12-29T19:38:27Z"
+    mac: ENC[AES256_GCM,data:Cfk5u+5j0r/mOV/dSQKDsmQghYC7qJJMLirYYgjJBQMailV94LQN7qwcWYWB1TYBDih0OW6zC8BJprV4US+JprumVHvGKuIVoGo9kbz8HlD/OanGeFxo/XVoTa2na0fWWWadX2CG82Y/1k5urWwOa8wqEo5/xK4JzFVinakorNw=,iv:pktIAXkvHCXnGMRCL4zFyU7ubHaMndZYpN75AZcPj4I=,tag:Njzsv3yPzWtEC9illok4qg==,type:str]
     version: 3.13.3

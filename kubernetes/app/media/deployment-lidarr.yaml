@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lidarr
+  namespace: media
+  labels:
+    app: lidarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lidarr
+  template:
+    metadata:
+      labels:
+        app: lidarr
+    spec:
+      # linuxserver image starts as root and drops to PUID/PGID itself, so no runAsNonRoot
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-nfs
+          image: busybox:1.38
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - until ls /music > /dev/null 2>&1; do echo "Waiting for NFS..."; sleep 5; done
+          volumeMounts:
+            - name: music
+              mountPath: /music
+        - name: wait-for-db
+          image: busybox:1.38
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - until nc -z lidarr-db 5432; do echo "Waiting for database..."; sleep 2; done
+        - name: init-log-db
+          image: postgres:18.7
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: lidarr-db
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: media-db-credentials
+                  key: LIDARR_DB_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: media-db-credentials
+                  key: LIDARR_DB_PASSWORD
+          command:
+            - sh
+            - -c
+            - psql -d postgres -c 'CREATE DATABASE "lidarr-log"' || true
+      containers:
+        - name: lidarr
+          image: lscr.io/linuxserver/lidarr:3.1.6
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: media-common-env
+          env:
+            # Authelia (Traefik forward auth) handles login; the API still requires the key
+            - name: LIDARR__AUTH__METHOD
+              value: External
+            - name: LIDARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: lidarr-credentials
+                  key: LIDARR_API_KEY
+            - name: LIDARR__SERVER__TRUSTEDNETWORKS
+              value: ${POD_CIDR}
+            - name: LIDARR__POSTGRES__HOST
+              value: lidarr-db
+            - name: LIDARR__POSTGRES__PORT
+              value: "5432"
+            - name: LIDARR__POSTGRES__USER
+              valueFrom:
+                secretKeyRef:
+                  name: media-db-credentials
+                  key: LIDARR_DB_USER
+            - name: LIDARR__POSTGRES__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: media-db-credentials
+                  key: LIDARR_DB_PASSWORD
+            - name: LIDARR__POSTGRES__MAINDB
+              valueFrom:
+                secretKeyRef:
+                  name: media-db-credentials
+                  key: LIDARR_DB_NAME
+            - name: LIDARR__POSTGRES__LOGDB
+              value: lidarr-log
+          ports:
+            - containerPort: 8686
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              port: 8686
+              path: /ping
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              port: 8686
+              path: /ping
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: music
+              mountPath: /music
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: lidarr-config
+        - name: music
+          persistentVolumeClaim:
+            claimName: music-nfs

@@ -73,6 +73,33 @@ spec:
               volumeMounts:
                 - name: backup-tmp
                   mountPath: /backup
+            - name: pg-dump-lidarr
+              image: postgres:18.7
+              env:
+                - name: PGHOST
+                  value: lidarr-db
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: media-db-credentials
+                      key: LIDARR_DB_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: media-db-credentials
+                      key: LIDARR_DB_PASSWORD
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: media-db-credentials
+                      key: LIDARR_DB_NAME
+              command:
+                - sh
+                - -c
+                - pg_dump --clean --if-exists > /backup/lidarr.sql
+              volumeMounts:
+                - name: backup-tmp
+                  mountPath: /backup
             - name: pg-dump-prowlarr
               image: postgres:18.7
               env:
@@ -142,6 +169,8 @@ spec:
                   resticprofile -c /secrets/profiles.yaml -n radarr-db copy
                   resticprofile -c /secrets/profiles.yaml -n seerr-db backup
                   resticprofile -c /secrets/profiles.yaml -n seerr-db copy
+                  resticprofile -c /secrets/profiles.yaml -n lidarr-db backup
+                  resticprofile -c /secrets/profiles.yaml -n lidarr-db copy
               env:
                 - name: B2_ACCOUNT_ID
                   valueFrom:

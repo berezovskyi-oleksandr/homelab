@@ -22,6 +22,7 @@ spec:
         - https://homeassistant.lviv.berezovskyi.dev
         - https://immich.berezovskyi.dev
         - https://jellyfin.berezovskyi.dev
+        - https://lidarr.berezovskyi.dev
         - https://lubelogger.berezovskyi.dev
         - https://paperless.berezovskyi.dev
         - https://pihole.berezovskyi.dev

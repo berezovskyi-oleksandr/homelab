@@ -92,6 +92,23 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: lidarr
+  namespace: media
+  labels:
+    app: lidarr
+spec:
+  type: ClusterIP
+  ports:
+    - name: 8686-8686
+      port: 8686
+      targetPort: 8686
+      protocol: TCP
+  selector:
+    app: lidarr
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: sonarr-db
   namespace: media
   labels:
@@ -122,6 +139,23 @@ spec:
       protocol: TCP
   selector:
     app: radarr-db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lidarr-db
+  namespace: media
+  labels:
+    app: lidarr-db
+spec:
+  type: ClusterIP
+  ports:
+    - name: 5432-5432
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+  selector:
+    app: lidarr-db
 ---
 apiVersion: v1
 kind: Service

@@ -50,6 +50,16 @@ data:
               username: "{{HOMEPAGE_VAR_RADARR_USERNAME}}"
               password: "{{HOMEPAGE_VAR_RADARR_PASSWORD}}"
               key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
+        - Lidarr:
+            icon: lidarr.png
+            href: https://${LIDARR_HOST}
+            description: Music management
+            widget:
+              type: lidarr
+              url: https://${LIDARR_HOST}
+              username: "{{HOMEPAGE_VAR_LIDARR_USERNAME}}"
+              password: "{{HOMEPAGE_VAR_LIDARR_PASSWORD}}"
+              key: "{{HOMEPAGE_VAR_LIDARR_API_KEY}}"
         - qBittorrent:
             icon: qbittorrent.png
             href: https://${QBITTORRENT_HOST}

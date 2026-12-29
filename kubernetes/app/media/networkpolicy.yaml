@@ -9,7 +9,7 @@ spec:
   policyTypes:
     - Ingress
 ---
-# Allow ingress controller to reach qbittorrent, sonarr, radarr
+# Allow ingress controller to reach qbittorrent, sonarr, radarr, lidarr
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -24,6 +24,7 @@ spec:
           - qbittorrent
           - sonarr
           - radarr
+          - lidarr
           - seerr
   policyTypes:
     - Ingress
@@ -96,7 +97,28 @@ spec:
             matchLabels:
               app: media-backup
 ---
-# Allow prowlarr to receive connections from sonarr and radarr
+# lidarr-db: only reachable from lidarr and backup jobs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lidarr-db
+  namespace: media
+spec:
+  podSelector:
+    matchLabels:
+      app: lidarr-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: lidarr
+        - podSelector:
+            matchLabels:
+              app: media-backup
+---
+# Allow prowlarr to receive connections from sonarr, radarr, and lidarr
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -116,8 +138,11 @@ spec:
         - podSelector:
             matchLabels:
               app: radarr
+        - podSelector:
+            matchLabels:
+              app: lidarr
 ---
-# Allow prowlarr and seerr to reach sonarr, radarr, and qbittorrent
+# Allow prowlarr and seerr to reach sonarr, radarr, lidarr, and qbittorrent
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -131,6 +156,7 @@ spec:
         values:
           - sonarr
           - radarr
+          - lidarr
           - qbittorrent
   policyTypes:
     - Ingress
@@ -143,7 +169,7 @@ spec:
             matchLabels:
               app: seerr
 ---
-# Allow qbittorrent to receive connections from sonarr, radarr, and external BT traffic
+# Allow qbittorrent to receive connections from sonarr, radarr, lidarr, and external BT traffic
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -163,6 +189,9 @@ spec:
         - podSelector:
             matchLabels:
               app: radarr
+        - podSelector:
+            matchLabels:
+              app: lidarr
     - ports:
         - port: 23312
           protocol: TCP

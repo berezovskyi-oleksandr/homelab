@@ -158,3 +158,49 @@ spec:
           port: 7878
   tls:
     secretName: radarr-tls
+---
+# Lidarr - browser access via Authelia SSO
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lidarr
+  namespace: media
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: authelia-chain-authelia-authelia-auth@kubernetescrd
+spec:
+  tls:
+    - hosts:
+        - ${LIDARR_HOST}
+      secretName: lidarr-tls
+  rules:
+    - host: ${LIDARR_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lidarr
+                port:
+                  number: 8686
+---
+# Lidarr API - basic auth for NZB360
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: lidarr-api
+  namespace: media
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`${LIDARR_HOST}`) && PathPrefix(`/api/v1`) && HeaderRegexp(`Authorization`, `^Basic .+$`)
+      kind: Rule
+      middlewares:
+        - name: authelia-basic
+      services:
+        - name: lidarr
+          port: 8686
+  tls:
+    secretName: lidarr-tls
