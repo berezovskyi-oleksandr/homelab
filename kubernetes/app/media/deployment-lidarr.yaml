@@ -77,6 +77,12 @@ spec:
                   key: LIDARR_API_KEY
             - name: LIDARR__SERVER__TRUSTEDNETWORKS
               value: ${POD_CIDR}
+            # Adds ffmpeg and flac2mp3.sh (Connect > Custom Script): turns every other
+            # lossless format into FLAC after import. Installed at container start.
+            - name: DOCKER_MODS
+              value: linuxserver/mods:lidarr-flac2mp3-3.0.2
+            - name: FLAC2MP3_ARGS
+              value: -a "-y -map 0:a -map 0:v? -c:a flac -compression_level 8 -c:v copy" -e flac -r '[.](wv|ape|wav|aiff?|m4a)$'
             - name: LIDARR__POSTGRES__HOST
               value: lidarr-db
             - name: LIDARR__POSTGRES__PORT

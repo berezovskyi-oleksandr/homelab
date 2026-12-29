@@ -169,6 +169,24 @@ spec:
             matchLabels:
               app: seerr
 ---
+# Allow unpackerr to reach lidarr
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-unpackerr-to-lidarr
+  namespace: media
+spec:
+  podSelector:
+    matchLabels:
+      app: lidarr
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: unpackerr
+---
 # Allow qbittorrent to receive connections from sonarr, radarr, lidarr, and external BT traffic
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

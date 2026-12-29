@@ -1,0 +1,67 @@
+# Splits FLAC/APE images with a CUE sheet into FLAC tracks (and unpacks archives)
+# for downloads waiting in Lidarr's queue, then triggers the import.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unpackerr
+  namespace: media
+  labels:
+    app: unpackerr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: unpackerr
+  template:
+    metadata:
+      labels:
+        app: unpackerr
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1027
+        runAsGroup: 100
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: unpackerr
+          image: golift/unpackerr:1.1.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Europe/Kyiv
+            - name: UN_FILE_MODE
+              value: "0664"
+            - name: UN_DIR_MODE
+              value: "0775"
+            - name: UN_LIDARR_0_URL
+              value: http://lidarr:8686
+            - name: UN_LIDARR_0_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: lidarr-credentials
+                  key: LIDARR_API_KEY
+            - name: UN_LIDARR_0_PATHS_0
+              value: /music/downloads/complete/lidarr
+            - name: UN_LIDARR_0_SPLIT_FLAC
+              value: "true"
+            - name: UN_LIDARR_0_APE_FORMAT
+              value: flac
+            # Default is 4GB, too small for hi-res albums
+            - name: UN_LIDARR_0_MAX_BYTES
+              value: 20GB
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: music
+              mountPath: /music
+      volumes:
+        - name: music
+          persistentVolumeClaim:
+            claimName: music-nfs
