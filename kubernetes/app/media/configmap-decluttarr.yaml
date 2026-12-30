@@ -15,7 +15,7 @@ data:
     job_defaults:
       max_strikes: 24 # hourly checks in a row, so about a day without any seeds
       min_days_between_searches: 7
-      max_concurrent_searches: 3
+      max_concurrent_searches: 10 # per hourly run; more makes RuTracker rate-limit us
     jobs:
       remove_stalled:
       remove_metadata_missing:
