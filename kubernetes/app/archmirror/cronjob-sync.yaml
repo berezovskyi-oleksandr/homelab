@@ -31,6 +31,8 @@ spec:
               env:
                 - name: MIRROR_URL
                   value: ${ARCHMIRROR_MIRROR_URL}
+                - name: TARGET_DIR
+                  value: /archlinux
               volumeMounts:
                 - name: data
                   mountPath: /archlinux

@@ -9,8 +9,12 @@ data:
     #!/bin/sh
     set -e
 
-    TARGET_DIR="/archlinux"
     MAX_RETRIES=3
+
+    if [ -z "$MIRROR_URL" ] || [ -z "$TARGET_DIR" ]; then
+        echo "ERROR: MIRROR_URL and TARGET_DIR must be set" >&2
+        exit 1
+    fi
 
     # Full rsync output goes to the PVC so it survives pod deletion on job failure
     LOG_DIR="$TARGET_DIR/.sync-logs"
@@ -26,15 +30,12 @@ data:
         echo "$msg" >> "$LOG"
     }
 
-    if [ -z "$MIRROR_URL" ]; then
-        log "ERROR: MIRROR_URL not set"
-        exit 1
-    fi
-
+    # /cachyos/ lives inside the Arch tree but is synced by its own CronJob;
+    # without the exclude the Arch sync would delete it
     do_rsync() {
         rsync --timeout=600 \
               -rltH --no-perms --chmod=D755,F664 --safe-links --delete-delay --delay-updates \
-              --exclude='/.sync-logs/' \
+              --exclude='/.sync-logs/' --exclude='/cachyos/' \
               --itemize-changes --stats \
               "$@" >> "$LOG" 2>&1
     }

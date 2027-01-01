@@ -30,6 +30,11 @@ data:
                 autoindex on;
             }
 
+            location /cachyos/ {
+                alias /usr/share/nginx/html/archlinux/cachyos/;
+                autoindex on;
+            }
+
             location = / {
                 return 301 /archlinux/;
             }

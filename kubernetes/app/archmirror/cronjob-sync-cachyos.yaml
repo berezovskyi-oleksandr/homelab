@@ -1,0 +1,56 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: archmirror-sync-cachyos
+  namespace: archmirror
+  labels:
+    app: archmirror-sync-cachyos
+spec:
+  schedule: "0 4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: archmirror-sync-cachyos
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: rsync
+              image: alpine:3.25
+              command:
+                - sh
+                - -c
+                - apk add --no-cache rsync && sh /scripts/sync.sh
+              env:
+                - name: MIRROR_URL
+                  value: rsync://nl.mirror.cx/cachyos/repo/x86_64_v4/cachyos-znver4
+                - name: TARGET_DIR
+                  value: /archlinux/cachyos/repo/x86_64_v4/cachyos-znver4
+              volumeMounts:
+                - name: data
+                  mountPath: /archlinux
+                - name: sync-script
+                  mountPath: /scripts
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: archmirror-data
+            - name: sync-script
+              configMap:
+                name: archmirror-sync-script
+                defaultMode: 0755
