@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: immich
         namespace: flux-system
-      version: 0.13.4
+      version: 0.14.0
   interval: 1m0s
   # The chart schema has a remote $ref, which helm-controller refuses to resolve
   install:
